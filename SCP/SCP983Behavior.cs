@@ -57,12 +57,46 @@ namespace ItemSCPs.SCP
 
         const float distanceToActivate = 2f;
 
+        static Note[] defaultNoteHoldTimes =
+        [
+            new Note(0.150f, 0.150f, 0.1f),
+            new Note(0.453f, 0.453f, 0.1f),
+            new Note(0.604f, 0.604f, 0.1f),
+            new Note(1.059f, 1.059f, 0.1f),
+            new Note(1.363f, 1.363f, 0.1f),
+            new Note(1.817f, 2.272f, 0.1f),
+            new Note(2.576f, 2.576f, 0.1f),
+            new Note(2.727f, 2.727f, 0.1f),
+            new Note(2.879f, 2.879f, 0.1f),
+            new Note(3.334f, 3.334f, 0.1f),
+            new Note(3.788f, 3.788f, 0.1f),
+            new Note(4.092f, 4.547f, 0.1f),
+            new Note(4.850f, 4.850f, 0.1f),
+            new Note(5.002f, 5.002f, 0.1f),
+            new Note(5.153f, 5.153f, 0.1f),
+            new Note(5.608f, 5.608f, 0.1f),
+            new Note(5.911f, 5.911f, 0.1f),
+            new Note(6.215f, 6.518f, 0.1f),
+            new Note(6.669f, 6.973f, 0.1f),
+            new Note(7.276f, 7.276f, 0.1f),
+            new Note(7.428f, 7.428f, 0.1f),
+            new Note(7.731f, 7.731f, 0.1f),
+            new Note(8.186f, 8.186f, 0.1f),
+            new Note(8.489f, 9.095f, 0.1f),
+            new Note(9.399f, 9.399f, 0.1f),
+            new Note(9.702f, 9.702f, 0.1f),
+            new Note(10.005f, 10.005f, 0.1f),
+            new Note(10.460f, 10.460f, 0.1f),
+            new Note(10.612f, 10.612f, 0.1f),
+            new Note(10.915f, 11.218f, 0.1f),
+            new Note(11.370f, 12.280f, 0.1f),
+        ];
+
         static float minAccuracyRequiredForPerfect = 0.95f;
         static float minAccuracyRequiredForGood = 0.5f;
         static int maxPlays = 5;
         static float calculateTime = 2.5f;
         static float grace = 0.1f;
-        static string noteHoldTimes = ".150, .453, .604, 1.059, 1.363, 1.817-2.272, 2.576, 2.727, 2.879, 3.334, 3.788, 4.092-4.547, 4.850, 5.002, 5.153, 5.608, 5.911, 6.215-6.518, 6.669-6.973, 7.276, 7.428, 7.731, 8.186, 8.489-9.095, 9.399, 9.702, 10.005, 10.460, 10.612, 10.915-11.218, 11.370-12.280";
         static Note[] parsedNotes = [];
 
         [StaticInit]
@@ -73,8 +107,7 @@ namespace ItemSCPs.SCP
             maxPlays = PluginInstance.Config.Bind("SCP-983 Options", "SCP-983 | Max Plays", 5, "The max amount of times SCP-983 will sing the birthday song before the player dies.").Value;
             calculateTime = PluginInstance.Config.Bind("SCP-983 Options", "SCP-983 | Calculate Time", 2.5f, "The amount of time it takes between songs to calculate score. Timing has no effect on actual score, just gives a buffer before singing again.").Value;
             grace = PluginInstance.Config.Bind("SCP-983 Options", "SCP-983 | Grace", 0.1f, "The grace time before and after each note to be counted as holding/singing the note").Value;
-            noteHoldTimes = PluginInstance.Config.Bind("SCP-983 Options", "SCP-983 | Note Hold Times", ".150, .453, .604, 1.059, 1.363, 1.817-2.272, 2.576, 2.727, 2.879, 3.334, 3.788, 4.092-4.547, 4.850, 5.002, 5.153, 5.608, 5.911, 6.215-6.518, 6.669-6.973, 7.276, 7.428, 7.731, 8.186, 8.489-9.095, 9.399, 9.702, 10.005, 10.460, 10.612, 10.915-11.218, 11.370-12.280", "The singing/holding times for each note in the song time that the player should sing for").Value;
-            parsedNotes = ParseNoteTimesConfig(noteHoldTimes).ToArray();
+            parsedNotes = ParseNoteTimesConfig(PluginInstance.Config.Bind("SCP-983 Options", "SCP-983 | Note Hold Times", ".150, .453, .604, 1.059, 1.363, 1.817-2.272, 2.576, 2.727, 2.879, 3.334, 3.788, 4.092-4.547, 4.850, 5.002, 5.153, 5.608, 5.911, 6.215-6.518, 6.669-6.973, 7.276, 7.428, 7.731, 8.186, 8.489-9.095, 9.399, 9.702, 10.005, 10.460, 10.612, 10.915-11.218, 11.370-12.280", "The singing/holding times for each note in the song time that the player should sing for").Value);
         }
 
         public void Awake()
@@ -95,7 +128,7 @@ namespace ItemSCPs.SCP
             notes = parsedNotes;
         }
 
-        static List<Note> ParseNoteTimesConfig(string cfg)
+        static Note[] ParseNoteTimesConfig(string cfg)
         {
             var result = new List<Note>();
 
@@ -105,7 +138,7 @@ namespace ItemSCPs.SCP
                 if (parts.Length > 2)
                 {
                     logger.LogWarning($"Error parsing config string for SCP-983 NoteHoldTimes. `{note}` should have at most one dash, using default NoteHoldTimes...");
-                    return ParseNoteTimesConfig(defaultNoteTimes);
+                    return defaultNoteHoldTimes;
                 }
 
                 if (float.TryParse(parts[0], out float start))
@@ -114,18 +147,18 @@ namespace ItemSCPs.SCP
                     if (parts.Length == 2 && !float.TryParse(parts[1], out end))
                     {
                         logger.LogWarning($"Invalid end time in `{note}`, using default NoteHoldTimes...");
-                        return ParseNoteTimesConfig(defaultNoteTimes);
+                        return defaultNoteHoldTimes;
                     }
                     result.Add(new Note(start, end, grace));
                 }
                 else
                 {
                     logger.LogWarning($"Invalid start time in `{note}`:{parts[0]}, using default NoteHoldTimes...");
-                    return ParseNoteTimesConfig(defaultNoteTimes);
+                    return defaultNoteHoldTimes;
                 }
             }
 
-            return result;
+            return result.ToArray();
         }
 
         public override void Update()

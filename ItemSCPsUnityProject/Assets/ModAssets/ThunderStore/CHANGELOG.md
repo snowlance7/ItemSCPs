@@ -1,3 +1,7 @@
+## 0.1.4
+- Updating dependencies
+- Fixed a bug involving SCP-983
+
 ## 0.1.3
 - Fixed a bug that could occur when generating a new level and SCP-983 is spawned as scrap
 - Fixed a bug involving dawnlib errors
