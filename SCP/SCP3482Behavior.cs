@@ -25,7 +25,7 @@ namespace ItemSCPs.SCP
         static bool enableOverlay = true;
         static bool endEffectIfDestroyed = false;
 
-        [InitConfig]
+        [StaticInit]
         public static void InitConfigs()
         {
             enableOverlay = PluginInstance.Config.Bind("SCP-3482 Options", "SCP-3482 | Enable Overlay", true, "Set to false to disable the black overlay on the left side of the screen when the effect is active.").Value;
