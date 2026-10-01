@@ -1,3 +1,6 @@
+## 0.1.5
+- Fixed a bug where an error would spam in logs when SCP689 tried to spawn itself using an outdated method
+
 ## 0.1.4
 - Updating dependencies
 - Fixed a bug involving SCP-983

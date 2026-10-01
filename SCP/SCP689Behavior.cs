@@ -37,13 +37,14 @@ namespace ItemSCPs.SCP
         static float killCooldown = 5f;
         static float grace = 0.1f;
 
-        static bool inShipPhase => (StartOfRound.Instance.inShipPhase || StartOfRound.Instance.shipIsLeaving) && !Utils.inTestRoom;
+        static bool inShipPhase => StartOfRound.Instance.inShipPhase || StartOfRound.Instance.shipIsLeaving;
 
         [StaticInit]
-        public static void InitConfigs()
+        public static void Init()
         {
             killCooldown = PluginInstance.Config.Bind("SCP-689 Options", "SCP-689 | Kill Cooldown", 5f, "The amount of time in seconds for SCP-689 to disappear again after killing someone and not being looked at.").Value;
             grace = PluginInstance.Config.Bind("SCP-689 Options", "SCP-689 | Grace", 0.1f, "The amount of time in seconds SCP-689 needs to be out of sight to disappear").Value;
+            lastPosition = Vector3.zero;
         }
 
         public void Awake()
@@ -82,7 +83,7 @@ namespace ItemSCPs.SCP
             if (targetPlayer == null || !targetPlayer.isPlayerControlled) { return; }
 
             timeSinceDisappearing = 0f;
-            Utils.SpawnItem(ItemSCPsKeys.SCP689, targetPlayer.transform.position);
+            Utils.SpawnItem(ItemSCPsKeys.SCP689, targetPlayer.transform.position); // ERROR?
             SnowyLib.NetworkHandler.Instance.KillPlayerRpc(targetPlayer.actualClientId);
             targetPlayers.Remove(targetPlayer);
         }
